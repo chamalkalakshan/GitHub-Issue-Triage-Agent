@@ -1,0 +1,90 @@
+"""Language-model client used to triage issues.
+
+Wraps the Anthropic SDK and returns parsed :class:`TriageResult` objects. The
+JSON parsing is defensive because models occasionally wrap output in prose or
+Markdown fences despite instructions.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+
+from anthropic import Anthropic
+
+from .models import Category, Issue, Priority, TriageResult
+from .prompts import SYSTEM_PROMPT, build_user_prompt
+
+_FENCE_RE = re.compile(r"```(?:json)?\s*(.*?)\s*```", re.DOTALL)
+
+
+class LLMError(RuntimeError):
+    """Raised when the model response cannot be turned into a TriageResult."""
+
+
+class LLMClient:
+    """Call the model and parse its response into a structured result."""
+
+    def __init__(self, api_key: str, model: str, max_tokens: int = 1024) -> None:
+        self._client = Anthropic(api_key=api_key)
+        self._model = model
+        self._max_tokens = max_tokens
+
+    def triage(self, issue: Issue, known_labels: list[str] | None = None) -> TriageResult:
+        message = self._client.messages.create(
+            model=self._model,
+            max_tokens=self._max_tokens,
+            system=SYSTEM_PROMPT,
+            messages=[{"role": "user", "content": build_user_prompt(issue, known_labels)}],
+        )
+        text = "".join(block.text for block in message.content if block.type == "text")
+        return self._parse(issue.number, text)
+
+    @staticmethod
+    def _parse(number: int, text: str) -> TriageResult:
+        payload = _extract_json(text)
+        try:
+            data = json.loads(payload)
+        except json.JSONDecodeError as exc:
+            raise LLMError(f"model did not return valid JSON: {exc}") from exc
+
+        return TriageResult(
+            number=number,
+            category=_coerce_category(data.get("category")),
+            priority=_coerce_priority(data.get("priority")),
+            suggested_labels=[str(x) for x in data.get("suggested_labels", [])],
+            summary=str(data.get("summary", "")).strip(),
+            confidence=_clamp(data.get("confidence", 0.0)),
+        )
+
+
+def _extract_json(text: str) -> str:
+    text = text.strip()
+    match = _FENCE_RE.search(text)
+    if match:
+        return match.group(1).strip()
+    start, end = text.find("{"), text.rfind("}")
+    if start != -1 and end != -1 and end > start:
+        return text[start : end + 1]
+    return text
+
+
+def _coerce_category(value: object) -> Category:
+    try:
+        return Category(str(value).lower())
+    except ValueError:
+        return Category.OTHER
+
+
+def _coerce_priority(value: object) -> Priority:
+    try:
+        return Priority(str(value).lower())
+    except ValueError:
+        return Priority.MEDIUM
+
+
+def _clamp(value: object) -> float:
+    try:
+        return max(0.0, min(1.0, float(value)))
+    except (TypeError, ValueError):
+        return 0.0
