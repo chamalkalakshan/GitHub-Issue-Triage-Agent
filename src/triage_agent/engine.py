@@ -11,6 +11,7 @@ import logging
 from dataclasses import dataclass
 
 from . import dedup, priority
+from .cache import TriageCache
 from .github_client import GitHubClient
 from .labeler import resolve_labels
 from .llm_client import LLMClient
@@ -38,11 +39,13 @@ class TriageEngine:
         *,
         dry_run: bool = False,
         dedup_threshold: float = 0.6,
+        cache: TriageCache | None = None,
     ) -> None:
         self._github = github
         self._llm = llm
         self._dry_run = dry_run
         self._dedup_threshold = dedup_threshold
+        self._cache = cache
 
     def triage_issue(
         self,
@@ -52,7 +55,11 @@ class TriageEngine:
         others: list[Issue] | None = None,
     ) -> TriageOutcome:
         """Triage a single issue and optionally apply the result."""
-        result = self._llm.triage(issue, known_labels=known_labels)
+        result = self._cache.get(issue) if self._cache else None
+        if result is None:
+            result = self._llm.triage(issue, known_labels=known_labels)
+            if self._cache:
+                self._cache.set(issue, result)
         result.priority = priority.escalate(issue, result.priority, result.category)
 
         duplicates: list[int] = []
