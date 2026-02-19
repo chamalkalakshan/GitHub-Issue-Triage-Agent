@@ -35,27 +35,33 @@ def resolve_labels(
     *,
     include_priority: bool = True,
 ) -> list[str]:
-    """Produce the final ordered, de-duplicated list of labels to apply."""
-    candidates: list[str] = []
+    """Produce the final ordered, de-duplicated list of labels to apply.
+
+    Canonical category and priority labels are always kept, since they describe
+    the triage itself. Only model-suggested labels are filtered against the
+    repository's known label set so we never apply a label that does not exist.
+    """
+    # (label, is_canonical) pairs — canonical labels bypass the known-set filter.
+    candidates: list[tuple[str, bool]] = []
 
     category_label = _CATEGORY_LABELS.get(result.category)
     if category_label:
-        candidates.append(category_label)
+        candidates.append((category_label, True))
 
     if include_priority:
-        candidates.append(_PRIORITY_LABELS[result.priority])
+        candidates.append((_PRIORITY_LABELS[result.priority], True))
 
-    candidates.extend(result.suggested_labels)
+    candidates.extend((label, False) for label in result.suggested_labels)
 
     known = {normalise(x) for x in known_labels} if known_labels else None
 
     seen: set[str] = set()
     resolved: list[str] = []
-    for raw in candidates:
+    for raw, is_canonical in candidates:
         label = normalise(raw)
         if not label or label in seen:
             continue
-        if known is not None and label not in known:
+        if not is_canonical and known is not None and label not in known:
             continue
         seen.add(label)
         resolved.append(label)

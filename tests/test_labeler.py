@@ -38,6 +38,18 @@ def test_known_labels_filter_out_unknown():
     assert "made-up" not in labels
 
 
+def test_canonical_labels_survive_known_filter():
+    # Even when the repo has no matching labels yet, the canonical category and
+    # priority labels must still be applied.
+    labels = resolve_labels(
+        _result(suggested_labels=["made-up"]),
+        known_labels=["something-else"],
+    )
+    assert "bug" in labels
+    assert "priority: high" in labels
+    assert "made-up" not in labels
+
+
 def test_priority_can_be_excluded():
     labels = resolve_labels(_result(), include_priority=False)
     assert not any(label.startswith("priority") for label in labels)
