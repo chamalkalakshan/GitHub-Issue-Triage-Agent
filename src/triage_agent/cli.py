@@ -18,16 +18,25 @@ from .config import Config, ConfigError
 from .engine import TriageEngine, TriageOutcome
 from .github_client import GitHubClient
 from .llm_client import LLMClient
+from .project_config import ProjectConfig
 
 
 def _build_engine(repo: str, dry_run: bool) -> tuple[TriageEngine, GitHubClient]:
     config = Config.from_env()
+    project = ProjectConfig.load()
     repo = repo or config.repo
     if not repo:
         raise click.UsageError("no repository given; pass --repo or set TRIAGE_REPO")
     github = GitHubClient(config.github_token, repo)
     llm = LLMClient(config.anthropic_api_key, config.model, config.max_tokens)
-    engine = TriageEngine(github, llm, dry_run=dry_run or config.dry_run)
+    engine = TriageEngine(
+        github,
+        llm,
+        dry_run=dry_run or config.dry_run,
+        dedup_threshold=project.dedup_threshold,
+        min_confidence=project.min_confidence,
+        include_priority=project.include_priority,
+    )
     return engine, github
 
 

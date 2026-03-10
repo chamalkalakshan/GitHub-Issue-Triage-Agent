@@ -57,6 +57,16 @@ def test_dry_run_does_not_write():
     assert github.applied == {}
 
 
+def test_low_confidence_skips_labelling():
+    github = FakeGitHub()
+    llm = FakeLLM(_result(confidence=0.2))
+    engine = TriageEngine(github, llm, min_confidence=0.5)
+
+    engine.triage_issue(Issue(number=9, title="unclear", body="hmm"))
+
+    assert github.applied == {}
+
+
 def test_triage_open_issues_flags_duplicates():
     issues = [
         Issue(number=1, title="Avatar upload broken", body="uploading avatar returns 500 error"),

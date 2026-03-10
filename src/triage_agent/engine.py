@@ -40,12 +40,16 @@ class TriageEngine:
         dry_run: bool = False,
         dedup_threshold: float = 0.6,
         cache: TriageCache | None = None,
+        min_confidence: float = 0.0,
+        include_priority: bool = True,
     ) -> None:
         self._github = github
         self._llm = llm
         self._dry_run = dry_run
         self._dedup_threshold = dedup_threshold
         self._cache = cache
+        self._min_confidence = min_confidence
+        self._include_priority = include_priority
 
     def triage_issue(
         self,
@@ -71,10 +75,19 @@ class TriageEngine:
             if matches:
                 result.duplicate_of = matches[0].number
 
-        labels = resolve_labels(result, known_labels)
+        labels = resolve_labels(
+            result, known_labels, include_priority=self._include_priority
+        )
 
         if self._dry_run:
             log.info("[dry-run] issue #%s -> %s", issue.number, labels)
+        elif not result.is_confident(self._min_confidence):
+            log.info(
+                "issue #%s below confidence %.2f (%.2f), not applying labels",
+                issue.number,
+                self._min_confidence,
+                result.confidence,
+            )
         else:
             self._github.apply_labels(issue.number, labels)
             log.info("issue #%s labelled %s", issue.number, labels)
