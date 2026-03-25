@@ -19,6 +19,7 @@ from .engine import TriageEngine, TriageOutcome
 from .github_client import GitHubClient
 from .llm_client import LLMClient
 from .project_config import ProjectConfig
+from .report import TriageReport
 
 
 def _build_engine(repo: str, dry_run: bool) -> tuple[TriageEngine, GitHubClient]:
@@ -67,7 +68,8 @@ def main(verbose: bool) -> None:
 @click.option("--repo", default="", help="Repository in owner/name form.")
 @click.option("--limit", type=int, default=None, help="Max issues to triage.")
 @click.option("--dry-run", is_flag=True, help="Do not write labels back to GitHub.")
-def run(repo: str, limit: int | None, dry_run: bool) -> None:
+@click.option("--report", "show_report", is_flag=True, help="Print a summary report.")
+def run(repo: str, limit: int | None, dry_run: bool, show_report: bool) -> None:
     """Triage all open issues in a repository."""
     try:
         engine, _ = _build_engine(repo, dry_run)
@@ -77,7 +79,11 @@ def run(repo: str, limit: int | None, dry_run: bool) -> None:
 
     for outcome in outcomes:
         _print_outcome(outcome)
-    click.echo(f"\nTriaged {len(outcomes)} issue(s).")
+
+    if show_report:
+        click.echo("\n" + TriageReport.from_outcomes(outcomes).render())
+    else:
+        click.echo(f"\nTriaged {len(outcomes)} issue(s).")
 
 
 @main.command()
