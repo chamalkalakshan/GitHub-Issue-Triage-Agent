@@ -29,6 +29,9 @@ triage-agent = "triage_agent.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+triage_agent = ["py.typed"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
@@ -36,3 +39,10 @@ pythonpath = ["src"]
 [tool.ruff]
 line-length = 100
 target-version = "py310"
+
+[tool.mypy]
+python_version = "3.10"
+packages = ["triage_agent"]
+ignore_missing_imports = true
+warn_unused_ignores = true
+

@@ -25,10 +25,10 @@ from .report import TriageReport
 def _build_engine(repo: str, dry_run: bool) -> tuple[TriageEngine, GitHubClient]:
     config = Config.from_env()
     project = ProjectConfig.load()
-    repo = repo or config.repo
-    if not repo:
+    target_repo = repo or config.repo
+    if not target_repo:
         raise click.UsageError("no repository given; pass --repo or set TRIAGE_REPO")
-    github = GitHubClient(config.github_token, repo)
+    github = GitHubClient(config.github_token, target_repo)
     llm = LLMClient(config.anthropic_api_key, config.model, config.max_tokens)
     engine = TriageEngine(
         github,

@@ -126,6 +126,6 @@ def _coerce_priority(value: object) -> Priority:
 
 def _clamp(value: object) -> float:
     try:
-        return max(0.0, min(1.0, float(value)))
+        return max(0.0, min(1.0, float(value)))  # type: ignore[arg-type]
     except (TypeError, ValueError):
         return 0.0
