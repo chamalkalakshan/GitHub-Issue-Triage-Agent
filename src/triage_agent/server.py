@@ -62,14 +62,7 @@ def create_app() -> FastAPI:
             return {"skipped": True, "reason": f"action {payload.get('action')!r}"}
 
         repo = payload["repository"]["full_name"]
-        raw = payload["issue"]
-        issue = Issue(
-            number=raw["number"],
-            title=raw.get("title", ""),
-            body=raw.get("body") or "",
-            author=raw.get("user", {}).get("login", ""),
-            labels=[label["name"] for label in raw.get("labels", [])],
-        )
+        issue = Issue.from_github_payload(payload["issue"])
 
         github = GitHubClient(config.github_token, repo)
         llm = LLMClient(config.anthropic_api_key, config.model, config.max_tokens)

@@ -13,6 +13,28 @@ def test_issue_prompt_text_handles_empty_body():
     assert "(no description provided)" in issue.as_prompt_text()
 
 
+def test_from_github_payload_parses_fields():
+    issue = Issue.from_github_payload(
+        {
+            "number": 12,
+            "title": "Broken build",
+            "body": "it fails",
+            "user": {"login": "octocat"},
+            "labels": [{"name": "bug"}, {"name": "ci"}],
+        }
+    )
+    assert issue.number == 12
+    assert issue.author == "octocat"
+    assert issue.labels == ["bug", "ci"]
+
+
+def test_from_github_payload_handles_missing_fields():
+    issue = Issue.from_github_payload({"number": 3, "title": "t", "body": None})
+    assert issue.body == ""
+    assert issue.author == ""
+    assert issue.labels == []
+
+
 def test_triage_result_confidence_threshold():
     result = TriageResult(
         number=1,

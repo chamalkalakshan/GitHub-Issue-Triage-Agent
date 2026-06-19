@@ -44,6 +44,17 @@ class Issue(BaseModel):
         body = self.body.strip() or "(no description provided)"
         return f"Issue #{self.number}: {self.title}\n\n{body}"
 
+    @classmethod
+    def from_github_payload(cls, raw: dict) -> "Issue":
+        """Build an issue from a GitHub webhook/API ``issue`` object."""
+        return cls(
+            number=raw["number"],
+            title=raw.get("title") or "",
+            body=raw.get("body") or "",
+            author=(raw.get("user") or {}).get("login", ""),
+            labels=[label["name"] for label in raw.get("labels", [])],
+        )
+
 
 class TriageResult(BaseModel):
     """The agent's proposed triage for a single issue."""
