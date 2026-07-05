@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "github-issue-triage-agent"
-version = "0.1.0"
+version = "0.2.0"
 description = "Automated triage agent for GitHub issues: labels, priority and duplicate detection."
 readme = "README.md"
 requires-python = ">=3.10"
