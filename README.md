@@ -6,20 +6,20 @@
 
 An automated triage agent that reads incoming GitHub issues and helps maintainers
 keep their backlog under control. For every new issue it proposes a **category**,
-estimates a **priority**, suggests **labels**, and flags likely **duplicates** —
+estimates a **priority**, suggests **labels**, and flags likely **duplicates**,
 so issues land in the right place with minimal manual work.
 
 ## Features
 
-- **Categorisation** — bug / feature / question / documentation / other.
-- **Priority estimation** — combines the model's judgement with deterministic
+- **Categorisation**: bug / feature / question / documentation / other.
+- **Priority estimation**: combines the model's judgement with deterministic
   keyword heuristics so security and breakage issues are never under-ranked.
-- **Label resolution** — canonical category/priority labels plus model
+- **Label resolution**: canonical category/priority labels plus model
   suggestions, filtered against the labels your repo actually uses.
-- **Duplicate detection** — cheap token-overlap similarity flags candidate
+- **Duplicate detection**: cheap token-overlap similarity flags candidate
   duplicates before any labels are written (it never closes issues for you).
-- **Result caching** — unchanged issues are not re-sent to the model.
-- **Two ways to run** — a GitHub Action, or a long-lived FastAPI webhook server.
+- **Result caching**: unchanged issues are not re-sent to the model.
+- **Two ways to run**: a GitHub Action, or a long-lived FastAPI webhook server.
 
 ## How it works
 
@@ -58,4 +58,4 @@ pytest -q
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
