@@ -41,7 +41,7 @@ def resolve_labels(
     the triage itself. Only model-suggested labels are filtered against the
     repository's known label set so we never apply a label that does not exist.
     """
-    # (label, is_canonical) pairs — canonical labels bypass the known-set filter.
+    # (label, is_canonical) pairs. Canonical labels bypass the known-set filter.
     candidates: list[tuple[str, bool]] = []
 
     category_label = _CATEGORY_LABELS.get(result.category)

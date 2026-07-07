@@ -3,7 +3,7 @@
 Before spending a model call we compare a new issue against existing open issues
 using a cheap token-overlap (Jaccard) similarity on the title and body. Anything
 above a threshold is surfaced as a candidate duplicate for a maintainer to
-confirm — we never close issues automatically.
+confirm. We never close issues automatically.
 """
 
 from __future__ import annotations
