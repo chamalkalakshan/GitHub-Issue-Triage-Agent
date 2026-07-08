@@ -1,6 +1,6 @@
 # GitHub Issue Triage Agent
 
-[![CI](https://github.com/chamalka/github-issue-triage-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/chamalka/github-issue-triage-agent/actions/workflows/ci.yml)
+[![CI](https://github.com/chamalkalakshan/GitHub-Issue-Triage-Agent/actions/workflows/ci.yml/badge.svg)](https://github.com/chamalkalakshan/GitHub-Issue-Triage-Agent/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
